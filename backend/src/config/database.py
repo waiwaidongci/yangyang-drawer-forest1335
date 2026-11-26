@@ -19,5 +19,6 @@ def configure_sqlite(connection, _):
 
 
 def session_scope():
+    # 动态读取模块级 Session，便于测试替换引擎；生产环境行为不变。
     with Session() as session:
         yield session

@@ -42,8 +42,8 @@ class Decision:
 def parse_costs(settings: dict) -> Costs:
     if not isinstance(settings, dict):
         raise ValueError("返测设置须为键值对象")
-    if settings.keys() - {setting["key"] for setting in SETTINGS}:
-        raise ValueError("返测设置包含未知参数")
+    # 本函数只消费漏报/误报代价；测力计候选偏差等扩展参数由其他领域模块校验。
+    cost_keys = {setting["key"] for setting in SETTINGS}
     values = []
     for setting in SETTINGS:
         raw = settings.get(setting["key"], setting["default"])

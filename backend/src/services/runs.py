@@ -43,7 +43,11 @@ def validate_settings(settings):
             raise ValueError(f"{parameter['label']}超出范围")
         if parameter['step'] == 1 and value != int(value):
             raise ValueError(f"{parameter['label']}必须是整数")
-        checked[key] = int(value) if parameter['step'] == 1 else value
+        if parameter['step'] != 1 and abs(value / parameter['step'] - round(value / parameter['step'])) > 1e-9:
+            raise ValueError(f"{parameter['label']}步进须为 {parameter['step']}")
+        checked[key] = int(value) if parameter['step'] == 1 else round(float(value), 4)
+    if checked['force_bias_option_a'] == checked['force_bias_option_b']:
+        raise ValueError('两种测力计候选偏差不能相同')
     return checked
 
 

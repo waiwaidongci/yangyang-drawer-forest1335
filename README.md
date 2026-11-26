@@ -25,6 +25,17 @@ API 默认监听 `127.0.0.1:19343`。接口文档在 `/api/docs`，机器可读�
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
 
+## 测力计校准待核交班
+
+校准未核定期间，每个留出批次（段）的推入力测读有两种候选偏差，同段总成共用同一种。系统沿用运行已冻结的随机森林和验证阈值，仅对推入力施加候选偏差后重新评分，按各段偏差搭配重排返测顺序。运行设置中可用 `force_bias_option_a`、`force_bias_option_b` 指定两种候选偏差（N，默认 -1.0 和 1.0，步进 0.1，二者不可相等）。
+
+1. `GET /api/runs/{id}/calibration` 建立或查看校准交班：列出全部 `2^段数` 种搭配、被校准记录排除的搭配、各搭配返测排序、共同前缀长度和下一批可发件。
+2. `POST /api/runs/{id}/calibration/dispatches` 发单。只发各可行搭配排序完全相同的共同前缀件，遇到分歧即停；补发接在已发件之后，序号连续、不重复。请求可带 `idempotency_key`，同键重试原样返回历史发单，不重复建单。
+3. `POST /api/runs/{id}/calibration/records` 登记晚到的校准记录（`segment_id`、`confirmed_option` 为 `a`/`b`、`note`），只排除与核定不符的搭配；同段重复结论返回 409，冲突结论被拒绝。
+4. `GET /api/runs/{id}/calibration/dispatches/export` 下载发单依据对账 CSV，每单发单时的冻结阈值、可行搭配、幂等键和逐件采用的候选偏差均可核对。viewer 仅在运行获批后可查看和导出。
+
+校准登记与交班发单在同一进程锁与数据库事务内互斥，保证一次发单只使用一套校准依据。
+
 ## 代码与配置
 
 - `backend/src/domain` 实现数据规范、模拟样本和业务算法。

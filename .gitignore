@@ -27,6 +27,7 @@ out/
 .parcel-cache/
 coverage/
 *.pyc
+*.db
 venv/
 target/
 *.o

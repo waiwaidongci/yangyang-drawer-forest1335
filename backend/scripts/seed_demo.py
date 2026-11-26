@@ -3,7 +3,7 @@ import json
 from sqlalchemy import func, select
 
 from migrations.bootstrap import bootstrap
-from src.config.database import Session
+from src.config import database
 from src.constants.workflow import Role
 from src.domain.project import SPEC, demo_rows
 from src.models.account import Account
@@ -13,7 +13,7 @@ from src.utils.security import hash_password
 
 
 def seed():
-    with Session.begin() as session:
+    with database.Session.begin() as session:
         owner = None
         for role in Role:
             email = f'{role.value}@demo.local'
